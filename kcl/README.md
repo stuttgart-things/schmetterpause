@@ -421,7 +421,7 @@ to main.
 profile that is not in this repository, or a republish under an existing tag.
 The order is the same either way: the image first, because the base names it.
 
-The module is pinned at `@v0.82.0`. Without the pin, `task kcl:publish` could
+The module is pinned at `@v0.142.1`. Without the pin, `task kcl:publish` could
 render something different tomorrow than it does today, and that is the one
 property a deploy artefact must not have.
 

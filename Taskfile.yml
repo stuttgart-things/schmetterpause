@@ -26,7 +26,7 @@ vars:
   # Pinned. An unpinned module means "task kcl:publish" can render something
   # different tomorrow than it did today, which is the one property a deploy
   # artefact must not have.
-  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v0.82.0
+  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v0.142.1
   KUSTOMIZE_OCI_REPO: ghcr.io/stuttgart-things/schmetterpause-kustomize
   IMAGE_REPO: ghcr.io/stuttgart-things/schmetterpause
   # The shared supply-chain modules the pipeline calls (ADR-0021), pinned for
