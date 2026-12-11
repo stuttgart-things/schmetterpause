@@ -74,6 +74,16 @@
         "stuttgart-things/dagger"
       ],
       "groupName": "stuttgart-things dagger supply-chain modules"
+    },
+    {
+      "description": "dagger/go.mod is pinned on purpose and moves only through \"dagger develop\", which knows which otel-go and go.opentelemetry.io versions the Go SDK works with. Bumped one by one, they can land on a combination with an import cycle that breaks every module build; and the gomodTidy post-update step cannot run there at all, because the code the module imports is generated and not committed.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchFileNames": [
+        "dagger/go.mod"
+      ],
+      "enabled": false
     }
   ]
 }
