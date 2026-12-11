@@ -25,7 +25,9 @@ jobs:
     # cluster -- the variable every preview repository reads, so moving the
     # previews is one value in the org settings. Unset, the comment would carry
     # an address with no domain.
-    if: github.event.label.name == 'preview' && vars.HOMERUN2_PREVIEW_DOMAIN != ''
+    if: >-
+      github.event.label.name == 'preview' && vars.HOMERUN2_PREVIEW_DOMAIN != '' &&
+      vars.PREVIEW_ARGOCD_HOST != ''
     permissions:
       contents: read
       pull-requests: write
@@ -35,6 +37,9 @@ jobs:
       # Was homerun2-test1 -- the previews moved to app-dev
       # (stuttgart-things/stuttgart-things#3065) and every link went dead.
       hostname-domain: ${{ vars.HOMERUN2_PREVIEW_DOMAIN }}
+      # The Argo CD host is an org variable too (PREVIEW_ARGOCD_HOST), so no
+      # hostname is committed here; unset, the job is skipped, not a broken link.
+      argocd-base-url: ${{ vars.PREVIEW_ARGOCD_HOST }}
       namespace-prefix: schmetterpause-pr
       # /readyz, not the template's /health default: this application has no
       # /health, and a link to a 404 is worse than no link. /readyz also
