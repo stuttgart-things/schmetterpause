@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/stuttgart-things/schmetterpause/compare/v0.26.0...v0.26.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dagger:** pin module dependencies to fix otel import cycle ([#400](https://github.com/stuttgart-things/schmetterpause/issues/400)) ([e181616](https://github.com/stuttgart-things/schmetterpause/commit/e1816163b6051254a51dcde162eea012fd2d3b27))
+
 ## [0.26.0](https://github.com/stuttgart-things/schmetterpause/compare/v0.25.0...v0.26.0) (2026-11-21)
 
 
