@@ -11,7 +11,7 @@
       "customType": "regex",
       "description": "Container images pinned as Go constants in the Dagger pipeline module. Renovate's docker manager only sees Dockerfiles and compose files, so without this the pipeline images drift behind the ones it does see.",
       "managerFilePatterns": [
-        "/^dagger/main\\.go$/"
+        "/^\\.dagger/schmetterpause/main\\.go$/"
       ],
       "matchStrings": [
         "Image\\s*=\\s*\"(?<depName>[^\":\\s]+):(?<currentValue>[^\"\\s]+)\""
@@ -22,7 +22,7 @@
       "customType": "regex",
       "description": "The Go toolchain, pinned as a constant in the Dagger pipeline module. It used to be bumped through the Dockerfile's FROM line; that file is gone, and the Image-constant manager above cannot see this one because goImage is assembled from goVersion rather than written out. Without this the toolchain would silently stop moving, and the build and the govulncheck scan would drift apart again.",
       "managerFilePatterns": [
-        "/^dagger/main\\.go$/"
+        "/^\\.dagger/schmetterpause/main\\.go$/"
       ],
       "matchStrings": [
         "// renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>[a-z-]+))?\\n\\s*\\w+\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -76,12 +76,12 @@
       "groupName": "stuttgart-things dagger supply-chain modules"
     },
     {
-      "description": "dagger/go.mod is pinned on purpose and moves only through \"dagger develop\", which knows which otel-go and go.opentelemetry.io versions the Go SDK works with. Bumped one by one, they can land on a combination with an import cycle that breaks every module build; and the gomodTidy post-update step cannot run there at all, because the code the module imports is generated and not committed.",
+      "description": ".dagger/schmetterpause/go.mod is written by \"dagger generate\", which knows which otel-go and go.opentelemetry.io versions the Go SDK works with. Bumped one by one, they can land on a combination with an import cycle that breaks every module build.",
       "matchManagers": [
         "gomod"
       ],
       "matchFileNames": [
-        "dagger/go.mod"
+        ".dagger/schmetterpause/go.mod"
       ],
       "enabled": false
     }

@@ -8,9 +8,10 @@
 # ports stay identical, so what this starts differs from a released run in the
 # binary and in nothing else.
 #
-# The image is still built by dagger/main.go — the same function the pipeline
-# publishes from. This file is how a local build gets *in*, not a second way
-# of building one, which is the mistake the Dockerfile had become.
+# The image is still built by .dagger/schmetterpause/main.go — the same
+# function the pipeline publishes from. This file is how a local build gets
+# *in*, not a second way of building one, which is the mistake the Dockerfile
+# had become.
 services:
   app:
     image: schmetterpause:dev

@@ -1,0 +1,13 @@
+[modules.schmetterpause]
+source = ".dagger/schmetterpause"
+main = true
+
+[modules.dagger-go-sdk]
+source = "github.com/dagger/go-sdk"
+
+[sdks.go]
+module = "dagger-go-sdk"
+
+[sdks.go.scopes.".dagger/schmetterpause"]
+is-module = true
+clients = ["github.com/stuttgart-things/dagger/go@v1.0.0"]
