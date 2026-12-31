@@ -1,6 +1,7 @@
 # Deliberately thin: this workflow installs the Dagger CLI and calls the same
 # function that "task ci" runs locally. It holds no build logic — that lives in
-# dagger/main.go and behaves identically here and on a developer machine.
+# .dagger/schmetterpause/main.go and behaves identically here and on a
+# developer machine.
 #
 # The exceptions are three calls into shared workflows from
 # stuttgart-things/github-workflow-templates, and none of them is build logic.
@@ -50,12 +51,10 @@ concurrency:
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 env:
-  # 0.21.9 rather than the 0.21.8 dagger/dagger.json names. The
-  # stuttgart-things modules the supply-chain jobs call (ADR-0021) declare
-  # engineVersion v0.21.9, and the shared scan workflow already runs 0.21.9;
-  # one engine for every call in this file rather than two. dagger.json is a
-  # floor for the application module, not a pin, so it stays where it is.
-  DAGGER_VERSION: "0.21.9"
+  # The version the application module (.dagger/schmetterpause) and the
+  # stuttgart-things modules the supply-chain jobs call (ADR-0021) declare as
+  # their engineVersion. One engine for every call in this file.
+  DAGGER_VERSION: "1.0.0"
 
 jobs:
   ci:
@@ -108,7 +107,7 @@ jobs:
   # Deliberately no "needs": lint findings do not depend on a build, and a
   # failing test should not hide them.
   lint:
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-repository-linting.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-repository-linting.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       app-directory: "./"
@@ -240,7 +239,7 @@ jobs:
             --source=. \
             --version="${version}" \
             --commit-time="${commit_time}" \
-            --registry-token=env:GITHUB_TOKEN \
+            --registry-token=env://GITHUB_TOKEN \
             --username="${GITHUB_ACTOR}" \
             --latest="${latest}")"
 
@@ -341,7 +340,7 @@ jobs:
           echo "signing ${target}"
 
           # Decision 2. Masked before anything can print it, and handed to
-          # dagger as env:SIGSTORE_TOKEN — a secret, never an argument.
+          # dagger as env://SIGSTORE_TOKEN — a secret, never an argument.
           sigstore_token() {
             SIGSTORE_TOKEN="$(curl -fsSL \
               -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
@@ -362,9 +361,9 @@ jobs:
           sigstore_token
           dagger call -m "${COSIGN_MODULE}" sign \
             --ref="${target}" \
-            --identity-token=env:SIGSTORE_TOKEN \
+            --identity-token=env://SIGSTORE_TOKEN \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN
+            --registry-password=env://GITHUB_TOKEN
 
           # The inventory, for the one platform it can honestly describe. The
           # release is an index over amd64 and arm64 and an SBOM is per image,
@@ -375,8 +374,8 @@ jobs:
           dagger call -m "${TRIVY_MODULE}" sbom \
             --image-ref="${target}" \
             --platform=linux/amd64 \
-            --registry-user=env:GITHUB_ACTOR \
-            --registry-password=env:GITHUB_TOKEN \
+            --registry-user=env://GITHUB_ACTOR \
+            --registry-password=env://GITHUB_TOKEN \
             export --path="${RUNNER_TEMP}/sbom.cdx.json" > /dev/null
 
           # --replace, because a re-run attests the same digest again with a
@@ -389,9 +388,9 @@ jobs:
             --predicate="${RUNNER_TEMP}/sbom.cdx.json" \
             --predicate-type=cyclonedx \
             --replace \
-            --identity-token=env:SIGSTORE_TOKEN \
+            --identity-token=env://SIGSTORE_TOKEN \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN
+            --registry-password=env://GITHUB_TOKEN
 
           echo "target=${target}" >> "$GITHUB_OUTPUT"
 
@@ -425,7 +424,7 @@ jobs:
   # workflow that gates or publishes deserves a pinned revision; see #85.
   scan:
     needs: release
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-dagger-trivy-image-scan.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-dagger-trivy-image-scan.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       image-ref: ${{ needs.release.outputs.image-ref }}
@@ -462,15 +461,15 @@ jobs:
   # Deliberately not "needs: ci": a dependency advisory is worth seeing even
   # when a lint run is failing, and nothing about the scan depends on a build.
   govulncheck:
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-dagger-govulncheck.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-dagger-govulncheck.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       working-directory: "."
       artifact-name: govulncheck-report
       fail-on-finding: true
-      # Must track goVersion in dagger/main.go, and the first run showed why.
-      # The template's input is a floor, not a pin: GOTOOLCHAIN is auto, so a
-      # go.mod requiring something newer wins, but nothing raises the
+      # Must track goVersion in .dagger/schmetterpause/main.go, and the first
+      # run showed why. The template's input is a floor, not a pin: GOTOOLCHAIN
+      # is auto, so a go.mod requiring something newer wins, but nothing raises the
       # toolchain above that requirement. go.mod says "go 1.26.0", so the scan
       # ran against the go1.26.0 standard library and failed with 20 reachable
       # vulnerabilities in it, every one "Fixed in: go1.26.1".
@@ -500,7 +499,7 @@ jobs:
   # Terraform 1.14.8: tests/ uses mock_provider, which needs 1.7, and it is the
   # version "task tf:check" was verified with.
   terraform-validate:
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-validate-terraform.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-validate-terraform.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       environment-name: linting
@@ -511,7 +510,7 @@ jobs:
       fmt-check: true
 
   terraform-test:
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-terraform-test.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-terraform-test.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       environment-name: linting
@@ -624,7 +623,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-push-kustomize.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-push-kustomize.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       # The head of the pull request, not the merge commit GitHub builds by
@@ -662,7 +661,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-push-kustomize.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-push-kustomize.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # v3.0.0
     with:
       runs-on: ubuntu-latest
       kcl-source-dir: kcl
@@ -730,7 +729,7 @@ jobs:
           digest="$(dagger call -m "${CRANE_MODULE}" digest \
             --ref="${REPO}:${VERSION}" \
             --username="${GITHUB_ACTOR}" \
-            --password=env:GITHUB_TOKEN)"
+            --password=env://GITHUB_TOKEN)"
           case "${digest}" in
             sha256:*) ;;
             *)
@@ -760,9 +759,9 @@ jobs:
 
           dagger call -m "${COSIGN_MODULE}" sign \
             --ref="${target}" \
-            --identity-token=env:SIGSTORE_TOKEN \
+            --identity-token=env://SIGSTORE_TOKEN \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN
+            --registry-password=env://GITHUB_TOKEN
 
           echo "target=${target}" >> "$GITHUB_OUTPUT"
 
@@ -807,7 +806,7 @@ jobs:
             --ref-a="${REPO}:${VERSION}" \
             --ref-b="${REPO}:latest" \
             --username="${GITHUB_ACTOR}" \
-            --password=env:GITHUB_TOKEN)"
+            --password=env://GITHUB_TOKEN)"
           echo "${REPO}: latest and ${VERSION} agree on ${digest}"
 
   # The point of all of the above, and the reason #230 is one issue rather
@@ -884,7 +883,7 @@ jobs:
               --certificate-oidc-issuer="${COSIGN_ISSUER}" \
               --certificate-identity-regexp="${COSIGN_IDENTITY}" \
               --registry-username="${GITHUB_ACTOR}" \
-              --registry-password=env:GITHUB_TOKEN \
+              --registry-password=env://GITHUB_TOKEN \
               | jq -r '[.[].optional.Subject] | unique | join(", ")')"
             echo "${target}: signed by this workflow"
             # Printed on purpose. It is the line that shows the identity did
@@ -899,7 +898,7 @@ jobs:
             --certificate-oidc-issuer="${COSIGN_ISSUER}" \
             --certificate-identity-regexp="${COSIGN_IDENTITY}" \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN \
+            --registry-password=env://GITHUB_TOKEN \
             export --path="${RUNNER_TEMP}/sbom.cdx.json" > /dev/null
           components="$(jq '.components | length' "${RUNNER_TEMP}/sbom.cdx.json")"
           echo "${IMAGE}: carries an SBOM attestation signed by this workflow (${components} components)"
@@ -934,7 +933,7 @@ jobs:
             --certificate-oidc-issuer="${COSIGN_ISSUER}" \
             --certificate-identity-regexp="${foreign}" \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN
+            --registry-password=env://GITHUB_TOKEN
           echo
 
           dagger call -m "${COSIGN_MODULE}" verify-refuses \
@@ -943,7 +942,7 @@ jobs:
             --certificate-oidc-issuer="${COSIGN_ISSUER}" \
             --certificate-identity-regexp="${foreign}" \
             --registry-username="${GITHUB_ACTOR}" \
-            --registry-password=env:GITHUB_TOKEN
+            --registry-password=env://GITHUB_TOKEN
           echo
 
   # The admission policy, tested against pods it must refuse and pods it must

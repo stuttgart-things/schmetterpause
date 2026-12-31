@@ -116,7 +116,7 @@ The long form, so that the two strings above are readable rather than buried in
 a Taskfile:
 
 ```sh
-dagger call -m github.com/stuttgart-things/dagger/cosign@v0.131.0 verify \
+dagger call -m github.com/stuttgart-things/dagger/cosign@v1.0.0 verify \
   --ref=ghcr.io/stuttgart-things/schmetterpause:v0.9.0 \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
   --certificate-identity-regexp='^https://github\.com/stuttgart-things/schmetterpause/\.github/workflows/ci\.yml@refs/'
@@ -143,7 +143,7 @@ a list, not evidence. The module unwraps the attestation and returns the
 predicate itself.
 
 ```sh
-dagger call -m github.com/stuttgart-things/dagger/cosign@v0.131.0 verify-attestation \
+dagger call -m github.com/stuttgart-things/dagger/cosign@v1.0.0 verify-attestation \
   --ref=ghcr.io/stuttgart-things/schmetterpause:v0.9.0 \
   --predicate-type=cyclonedx \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com \

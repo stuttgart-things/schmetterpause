@@ -26,7 +26,7 @@ vars:
   # Pinned. An unpinned module means "task kcl:publish" can render something
   # different tomorrow than it did today, which is the one property a deploy
   # artefact must not have.
-  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v0.142.1
+  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v1.0.0
   KUSTOMIZE_OCI_REPO: ghcr.io/stuttgart-things/schmetterpause-kustomize
   IMAGE_REPO: ghcr.io/stuttgart-things/schmetterpause
   # The shared supply-chain modules the pipeline calls (ADR-0021), pinned for
@@ -35,10 +35,10 @@ vars:
   # verified with another is two answers to one question. The kcl-meta and
   # policy-test jobs read these lines, so CI and the tasks below call the same
   # code.
-  COSIGN_MODULE: github.com/stuttgart-things/dagger/cosign@v0.139.0
-  CRANE_MODULE: github.com/stuttgart-things/dagger/crane@v0.139.0
-  TRIVY_MODULE: github.com/stuttgart-things/dagger/trivy@v0.139.0
-  KYVERNO_MODULE: github.com/stuttgart-things/dagger/kyverno@v0.139.0
+  COSIGN_MODULE: github.com/stuttgart-things/dagger/cosign@v1.0.0
+  CRANE_MODULE: github.com/stuttgart-things/dagger/crane@v1.0.0
+  TRIVY_MODULE: github.com/stuttgart-things/dagger/trivy@v1.0.0
+  KYVERNO_MODULE: github.com/stuttgart-things/dagger/kyverno@v1.0.0
   # The Kyverno release the office's cluster runs: homerun2-dev2 (checked
   # 2026-10-08), as homerun2-test1 did before it (checked 2026-09-15). policy:test
   # and the policy-test job test against this rather than the module's
@@ -547,8 +547,8 @@ tasks:
           --parameters "config.image=${image}" \
           --address {{.KUSTOMIZE_OCI_REPO}} \
           --tag {{.TAG}} \
-          --user env:GITHUB_USER \
-          --password env:GITHUB_TOKEN
+          --user env://GITHUB_USER \
+          --password env://GITHUB_TOKEN
     silent: true
 
   # ------------------------------ Supply chain (verify:signature, policy:*)
@@ -1002,14 +1002,14 @@ tasks:
         --source=.
         --version={{.VERSION}}
         --commit-time="{{.COMMIT_TIME}}"
-        --registry-token=env:GITHUB_TOKEN
+        --registry-token=env://GITHUB_TOKEN
         --username="$GITHUB_USER"
 
-  dagger:develop:
-    desc: "Generate the Dagger module scaffolding (needed once)"
+  dagger:generate:
+    desc: "Regenerate the committed code of the Dagger module"
     deps: [dagger:check]
     cmds:
-      - dagger develop
+      - dagger generate -y
 
   compose:up:
     internal: true
@@ -1052,7 +1052,7 @@ tasks:
       - sh: command -v dagger >/dev/null
         msg: |
           The Dagger CLI is missing. It holds the pipeline logic, so lint,
-          build, verify and ci do not run without it.
+          build, verify and ci do not run without it. It has to be 1.0 or newer.
           Install: https://docs.dagger.io/install
       - sh: docker info >/dev/null 2>&1
         msg: "Docker is not running, and Dagger needs a container runtime."

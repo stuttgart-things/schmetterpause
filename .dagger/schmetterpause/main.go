@@ -5,7 +5,7 @@
 // not an approximation of the pipeline but the pipeline itself.
 //
 // The generated parts of the module (internal/dagger, dagger.gen.go, go.mod)
-// are produced by "dagger develop" on first use; they are not checked in.
+// are checked in. "task dagger:generate" writes them; do not edit them by hand.
 package main
 
 import (
@@ -103,7 +103,7 @@ type Schmetterpause struct{}
 func (m *Schmetterpause) Lint(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 ) (string, error) {
 	vetOut, err := m.goBase(source).
@@ -178,7 +178,7 @@ func (m *Schmetterpause) Lint(
 func (m *Schmetterpause) Govulncheck(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// Report without failing. The default gates, because a reachable finding
 	// is worth stopping for; "task govulncheck --fail-on-finding=false" is
@@ -212,7 +212,7 @@ func (m *Schmetterpause) Govulncheck(
 func (m *Schmetterpause) Test(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 ) (string, error) {
 	out, err := m.goBase(source).
@@ -234,7 +234,7 @@ func (m *Schmetterpause) Test(
 // distroless image without libc.
 func (m *Schmetterpause) Binary(
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -279,7 +279,7 @@ func (m *Schmetterpause) Binary(
 // runAsNonRoot and readOnlyRootFilesystem work in Kubernetes as-is.
 func (m *Schmetterpause) Image(
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -305,7 +305,7 @@ func (m *Schmetterpause) Image(
 // Build emits the runtime image as an OCI tarball.
 func (m *Schmetterpause) Build(
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -355,7 +355,7 @@ func (m *Schmetterpause) postgres(database string) *dagger.Service {
 func (m *Schmetterpause) Verify(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -419,7 +419,7 @@ func (m *Schmetterpause) Verify(
 func (m *Schmetterpause) Ci(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -473,7 +473,7 @@ func (m *Schmetterpause) Ci(
 func (m *Schmetterpause) Publish(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// +optional
 	// +default="dev"
@@ -509,7 +509,7 @@ func (m *Schmetterpause) Publish(
 func (m *Schmetterpause) Release(
 	ctx context.Context,
 	// +defaultPath="/"
-	// +ignore=["**/.git", "build", ".task", "dagger/internal", "dagger/dagger.gen.go"]
+	// +ignore=["**/.git", "build", ".task", ".dagger"]
 	source *dagger.Directory,
 	// The version to tag. No default on purpose: an artefact tagged "dev"
 	// in a registry that keeps things is worse than no artefact.
@@ -611,7 +611,7 @@ func (m *Schmetterpause) goBase(source *dagger.Directory) *dagger.Container {
 }
 
 // checksumCmd captures the state of all templ sources and generated files.
-const checksumCmd = `find . -path ./dagger -prune -o \( -name '*.templ' -o -name '*_templ.go' \) -print0 | sort -z | xargs -0 sha256sum`
+const checksumCmd = `find . -path ./.dagger -prune -o \( -name '*.templ' -o -name '*_templ.go' \) -print0 | sort -z | xargs -0 sha256sum`
 
 // generatedUpToDateCmd fails when templ fmt or go generate changed
 // anything.

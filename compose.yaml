@@ -28,9 +28,9 @@ services:
     #
     # Invariant 1 says one binary and one image everywhere, and this file used
     # to be the place that quietly broke it: Compose built from a Dockerfile
-    # while the pipeline built the published image from dagger/main.go, and
-    # the two were held equal by a comment. An evening at the table therefore
-    # ran an image no pipeline had ever built and no scanner had ever seen.
+    # while the pipeline built the published image from the Dagger
+    # module, and the two were held equal by a comment. An evening at the table
+    # therefore ran an image no pipeline had ever built and no scanner had ever seen.
     # Pulling the released artefact is what turns "one image everywhere" from
     # a claim into something a laptop demonstrates.
     #
