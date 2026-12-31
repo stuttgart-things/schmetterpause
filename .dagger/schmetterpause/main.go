@@ -43,7 +43,7 @@ const (
 	golangciLintImage = "golangci/golangci-lint:v2.15.0-alpine"
 	postgresImage     = "postgres:18-alpine"
 	runtimeImage      = "gcr.io/distroless/static-debian12:nonroot"
-	toolingImage      = "alpine:3.24"
+	toolingImage      = "alpine:3.25"
 
 	// defaultArch is the target architecture when none is given.
 	defaultArch = "amd64"
