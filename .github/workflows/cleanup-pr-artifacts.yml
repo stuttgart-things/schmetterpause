@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-cleanup-pr-artifacts.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-cleanup-pr-artifacts.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # main
     with:
       runs-on: ubuntu-latest
       packages: schmetterpause,schmetterpause-kustomize

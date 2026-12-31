@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-comment-preview-url.yaml@ce37451a7c769ee8d21603807a440fe1f630ecad # main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-comment-preview-url.yaml@0c3573cede410d6f5644a2017a88328e4f4951f2 # main
     with:
       hostname-prefix: schmetterpause-pr
       # Was homerun2-test1 -- the previews moved to app-dev
